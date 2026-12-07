@@ -20,7 +20,7 @@
   "prConcurrentLimit": 5,
   "rebaseWhen": "conflicted",
   "constraints": {
-    "npm": "^11"
+    "npm": "^12.0.0"
   },
   "postUpdateOptions": [
     "gomodTidy",
