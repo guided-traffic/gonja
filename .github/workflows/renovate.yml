@@ -26,13 +26,28 @@ on:
           - debug
           - warn
           - error
+  # Called by release.yml for every pull request: a new version of the actions
+  # below or of Renovate runs there before it is merged
+  workflow_call:
+    inputs:
+      dryRun:
+        description: 'Run Renovate without writing anything, with a read-only token'
+        required: true
+        type: boolean
+    secrets:
+      APP_CLIENT_ID:
+        required: true
+      APP_PRIVATE_KEY:
+        required: true
 
 permissions:
   contents: read
 
-# One Renovate at a time: a run that starts while another is active waits for it
+# One Renovate at a time: a run that starts while another is active waits for
+# it. A dry run writes nothing and gets a group of its own, as a waiting run is
+# cancelled by the next one and would leave the pull request red.
 concurrency:
-  group: renovate
+  group: renovate${{ inputs.dryRun && format('-dry-run-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -48,14 +63,21 @@ jobs:
     timeout-minutes: 30
     steps:
       # GitHub App installation token (guided-traffic-automation), scoped to this
-      # repository with all permissions of the app; expires after 1 h and is
-      # revoked at the end of the job.
+      # repository; expires after 1 h and is revoked at the end of the job. An
+      # empty permission counts as not set: a real run gets all permissions of
+      # the app, a dry run only the ones it reads with.
       - name: Create GitHub App token
         id: app-token
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ secrets.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-checks: ${{ inputs.dryRun && 'read' || '' }}
+          permission-contents: ${{ inputs.dryRun && 'read' || '' }}
+          permission-issues: ${{ inputs.dryRun && 'read' || '' }}
+          permission-pull-requests: ${{ inputs.dryRun && 'read' || '' }}
+          permission-statuses: ${{ inputs.dryRun && 'read' || '' }}
+          permission-vulnerability-alerts: ${{ inputs.dryRun && 'read' || '' }}
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -70,3 +92,7 @@ jobs:
           RENOVATE_AUTODISCOVER: 'false'
           RENOVATE_REPOSITORIES: '["guided-traffic/gonja"]'
           RENOVATE_REQUIRE_CONFIG: 'required'
+          RENOVATE_DRY_RUN: ${{ inputs.dryRun && 'full' || '' }}
+          # Fail on a renovate.json this Renovate version rejects; by default it
+          # opens an issue and the run stays green
+          RENOVATE_CONFIG_VALIDATION_ERROR: 'true'

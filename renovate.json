@@ -53,6 +53,13 @@
       "enabled": true
     },
     {
+      "description": "npm: wait seven days after a release, by which time a compromised version has usually been withdrawn. The packages run in the release job, which can write to this repository, and nobody looks at an update before it merges. Renovate passes the age on to npm (--before), so it covers transitive packages as well.",
+      "matchManagers": [
+        "npm"
+      ],
+      "minimumReleaseAge": "7 days"
+    },
+    {
       "description": "npm constraint above: hold at 11. npm 12 fails with EALLOWREMOTE when it writes the lock file for semantic-release 26 (npm/cli#9800, still so in 12.2.3), and no check covers it: CI only reads the lock file, so the pull request is green. Remove this rule once 'npm@12 install --package-lock-only' works on package.json.",
       "matchManagers": [
         "renovate-config"
