@@ -1,13 +1,19 @@
 name: Renovate Application
 on:
-  # Täglich um 2 Uhr morgens UTC ausführen
+  # Daily at 02:00 UTC
   schedule:
     - cron: '0 2 * * *'
-  # Nach jedem Push auf main
+  # After every push to main: rebases what a merge put in conflict
   push:
     branches:
       - main
-  # Manueller Trigger
+  # As soon as the checks of one of its own pull requests finished green, so
+  # Renovate merges it within minutes instead of on the next nightly run
+  workflow_run:
+    workflows: ["Test and Release"]
+    types: [completed]
+    branches: ["renovate/**"]
+  # Manual trigger
   workflow_dispatch:
     inputs:
       logLevel:
@@ -24,8 +30,20 @@ on:
 permissions:
   contents: read
 
+# One Renovate at a time: a run that starts while another is active waits for it
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
 jobs:
   renovate:
+    # A run after checks only for a green run on a branch of this repository,
+    # never for a fork's branch that happens to be named renovate/. It runs the
+    # workflow and the checkout of main, not the pull request's code.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

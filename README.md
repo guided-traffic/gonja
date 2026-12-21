@@ -5,7 +5,7 @@
 [![Build Status](https://github.com/guided-traffic/gonja/actions/workflows/release.yml/badge.svg)](https://github.com/guided-traffic/gonja/actions/workflows/release.yml)
 [![Coverage Status](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/guided-traffic/gonja/main/.github/badges/coverage.json)](https://github.com/guided-traffic/gonja)
 
-This gonja repo is a fork of [`gonja`](https://github.com/noirbizarre/gonja) which is unmaintained since 2020. This fork aims to update all dependencies and keep `gonja` compatible with the latest Go versions. Dependencies updates will be maintained by renovate-bot and rolled out every night after successful tests automatically.
+This gonja repo is a fork of [`gonja`](https://github.com/noirbizarre/gonja) which is unmaintained since 2020. This fork aims to update all dependencies and keep `gonja` compatible with the latest Go versions. Dependency updates are maintained by Renovate, which merges every update on its own once the test pipeline has passed.
 
 `gonja` is [`pongo2`](https://github.com/flosch/pongo2) fork intended to be aligned on `Jinja` template syntax instead of the `Django` one.
 
