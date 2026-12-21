@@ -3,21 +3,20 @@
   "extends": [
     "config:recommended",
     ":assignee(hans-fischer)",
-    ":semanticCommits",
-    ":automergeDigest",
-    ":automergeBranch"
+    ":semanticCommits"
   ],
   "schedule": ["at any time"],
   "timezone": "Europe/Berlin",
   "labels": [
     "dependencies"
   ],
-  "platformAutomerge": true,
+  "automerge": true,
   "automergeType": "pr",
+  "platformAutomerge": false,
   "automergeStrategy": "squash",
   "ignoreTests": false,
   "prHourlyLimit": 0,
-  "prConcurrentLimit": 5,
+  "prConcurrentLimit": 0,
   "rebaseWhen": "conflicted",
   "constraints": {
     "npm": "^11"
@@ -36,63 +35,6 @@
       "groupSlug": "go-version"
     },
     {
-      "description": "Go version: automerge minor and patch updates after CI passes",
-      "matchDatasources": [
-        "golang-version"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Go version: require manual review for major updates",
-      "matchDatasources": [
-        "golang-version"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "automerge": false,
-      "labels": [
-        "dependencies",
-        "major-update"
-      ]
-    },
-    {
-      "description": "Go modules: automerge minor and patch updates after CI passes",
-      "matchManagers": [
-        "gomod"
-      ],
-      "matchDepTypes": [
-        "require"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "digest"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Go modules: require manual review for major updates",
-      "matchManagers": [
-        "gomod"
-      ],
-      "matchDepTypes": [
-        "require"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "automerge": false,
-      "labels": [
-        "dependencies",
-        "major-update"
-      ]
-    },
-    {
       "description": "Tools module: golang.org/x/tools is an '// indirect' line in tools/go.mod and therefore disabled by default. Enable it so gosec keeps an export-data importer that can read new Go releases, independent of gosec's own x/tools pin. All other indirect lines there stay disabled.",
       "matchManagers": [
         "gomod"
@@ -106,69 +48,20 @@
       "enabled": true
     },
     {
-      "description": "Tools module: automerge minor and patch updates of gosec (tool directive) and golang.org/x/tools after CI passes; 'make gosec' builds from tools/go.mod, so a broken tool update fails the GoSec job",
+      "description": "npm constraint above: hold at 11. npm 12 fails with EALLOWREMOTE when it writes the lock file for semantic-release 26 (npm/cli#9800, still so in 12.2.3), and no check covers it: CI only reads the lock file, so the pull request is green. Remove this rule once 'npm@12 install --package-lock-only' works on package.json.",
       "matchManagers": [
-        "gomod"
-      ],
-      "matchFileNames": [
-        "tools/go.mod"
+        "renovate-config"
       ],
       "matchPackageNames": [
-        "github.com/securego/gosec/v2",
-        "golang.org/x/tools"
+        "npm"
       ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "automerge": true
+      "allowedVersions": "<12"
     },
     {
-      "description": "GitHub Actions: automerge minor and patch updates",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "digest"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "GitHub Actions: require manual review for major updates",
-      "matchManagers": [
-        "github-actions"
-      ],
+      "description": "Major updates merge after CI passes like all others; the label keeps them easy to find",
       "matchUpdateTypes": [
         "major"
       ],
-      "automerge": false,
-      "labels": [
-        "dependencies",
-        "major-update"
-      ]
-    },
-    {
-      "description": "npm (semantic-release): automerge minor and patch updates",
-      "matchManagers": [
-        "npm"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "npm (semantic-release): require manual review for major updates",
-      "matchManagers": [
-        "npm"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "automerge": false,
       "labels": [
         "dependencies",
         "major-update"
