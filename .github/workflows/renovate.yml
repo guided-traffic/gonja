@@ -3,7 +3,7 @@ on:
   # Daily at 02:00 UTC
   schedule:
     - cron: '0 2 * * *'
-  # After every push to main: rebases what a merge put in conflict
+  # After every push to main: rebases the open pull requests onto it
   push:
     branches:
       - main

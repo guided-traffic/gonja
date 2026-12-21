@@ -1,5 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "rebaseWhen: every pull request is rebased and tested on the current main before it merges, so what was tested is what lands. Several updates rewrite package-lock.json, and merged back to back their combination would reach main untested.",
+    "npmInstallTwice: npm 11 can drop a package from the lock file when it updates one in place (semantic-release 26.0.3 lost @semantic-release/commit-analyzer, and npm ci refused the file); a second install adds it back."
+  ],
   "extends": [
     "config:recommended",
     ":assignee(hans-fischer)",
@@ -17,13 +21,14 @@
   "ignoreTests": false,
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
-  "rebaseWhen": "conflicted",
+  "rebaseWhen": "behind-base-branch",
   "constraints": {
     "npm": "^11"
   },
   "postUpdateOptions": [
     "gomodTidy",
-    "gomodUpdateImportPaths"
+    "gomodUpdateImportPaths",
+    "npmInstallTwice"
   ],
   "packageRules": [
     {
