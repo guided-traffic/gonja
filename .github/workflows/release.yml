@@ -386,6 +386,19 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
         run: npx semantic-release --dry-run --no-ci --branches "$HEAD_REF"
 
+  # The Renovate action and the app token action run only on main otherwise, so
+  # an update that breaks them would be green here. Not for forks: their pull
+  # requests get no secrets.
+  renovate-dry-run:
+    name: Renovate Dry Run
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/renovate.yml
+    with:
+      dryRun: true
+    secrets:
+      APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+
   semantic-release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [gosec, govulncheck, linter, unit-tests, integration-tests, coverage-report]
