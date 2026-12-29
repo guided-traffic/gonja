@@ -9,7 +9,7 @@ require (
 	github.com/pmezard/go-difflib v1.0.0
 	github.com/sirupsen/logrus v1.10.2
 	github.com/stretchr/testify v1.12.1
-	github.com/x-cray/logrus-prefixed-formatter v0.5.2
+	github.com/x-cray/logrus-prefixed-formatter v0.5.3
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c
 )
 
